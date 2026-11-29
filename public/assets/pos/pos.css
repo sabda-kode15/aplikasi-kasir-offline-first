@@ -1,0 +1,365 @@
+/* public/assets/pos/pos.css */
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+    background: #f1f5f9;
+    color: #0f172a;
+}
+
+.pos-topbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 0.75rem 1.25rem;
+    background: #0f172a;
+    color: #f8fafc;
+}
+
+.brand {
+    display: flex;
+    align-items: center;
+    gap: 0.65rem;
+}
+
+.badge {
+    font-size: 0.72rem;
+    font-weight: 700;
+    padding: 0.2rem 0.55rem;
+    border-radius: 999px;
+    letter-spacing: 0.03em;
+}
+
+.badge-online {
+    background: #052e16;
+    color: #4ade80;
+    border: 1px solid #16a34a;
+}
+
+.badge-offline {
+    background: #450a0a;
+    color: #fca5a5;
+    border: 1px solid #dc2626;
+}
+
+.badge-syncing {
+    background: #172554;
+    color: #93c5fd;
+    border: 1px solid #2563eb;
+}
+
+.badge-neutral {
+    background: #1e293b;
+    color: #cbd5e1;
+    border: 1px solid #334155;
+}
+
+.badge-neutral.has-pending {
+    background: #451a03;
+    color: #fcd34d;
+    border-color: #d97706;
+}
+
+.shortcut-hints {
+    display: flex;
+    gap: 1rem;
+    font-size: 0.85rem;
+    color: #cbd5e1;
+}
+
+kbd {
+    background: #1e293b;
+    border: 1px solid #475569;
+    border-radius: 4px;
+    padding: 2px 6px;
+    font-size: 0.75rem;
+}
+
+.pos-workspace {
+    display: grid;
+    grid-template-columns: 1.6fr 1fr;
+    gap: 1rem;
+    padding: 1rem;
+    height: calc(100vh - 54px);
+}
+
+.catalog-pane,
+.cart-pane {
+    background: #ffffff;
+    border-radius: 12px;
+    padding: 1rem;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    border: 1px solid #e2e8f0;
+}
+
+#product-search,
+#paid-input {
+    width: 100%;
+    padding: 0.75rem 0.9rem;
+    font-size: 1rem;
+    border: 2px solid #cbd5e1;
+    border-radius: 8px;
+}
+
+#product-search:focus,
+#paid-input:focus {
+    outline: none;
+    border-color: #0284c7;
+}
+
+.product-grid {
+    margin-top: 1rem;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(170px, 1fr));
+    gap: 0.75rem;
+    overflow-y: auto;
+    padding-right: 0.2rem;
+}
+
+.product-card {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    text-align: left;
+    gap: 0.45rem;
+    padding: 0.85rem;
+    background: #f8fafc;
+    border: 1px solid #cbd5e1;
+    border-radius: 10px;
+    cursor: pointer;
+    transition: border-color 0.15s ease, background-color 0.15s ease;
+}
+
+.product-card:hover {
+    border-color: #0284c7;
+    background: #f0f9ff;
+}
+
+.product-card strong {
+    font-size: 0.95rem;
+    color: #0f172a;
+}
+
+.product-card small {
+    color: #64748b;
+    font-size: 0.78rem;
+}
+
+.price-tag {
+    font-weight: 700;
+    color: #0369a1;
+    font-size: 0.95rem;
+}
+
+.cart-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.cart-header h2 {
+    margin: 0;
+    font-size: 1.1rem;
+}
+
+.btn-ghost {
+    background: transparent;
+    border: 1px solid #cbd5e1;
+    color: #475569;
+    padding: 0.35rem 0.65rem;
+    border-radius: 6px;
+    font-size: 0.82rem;
+    cursor: pointer;
+}
+
+.btn-ghost:hover {
+    background: #f1f5f9;
+    color: #0f172a;
+}
+
+.cart-items {
+    list-style: none;
+    margin: 0.75rem 0;
+    padding: 0;
+    flex: 1;
+    overflow-y: auto;
+    border-top: 1px solid #e2e8f0;
+}
+
+.cart-empty {
+    text-align: center;
+    color: #94a3b8;
+    padding: 2.5rem 1rem;
+    font-size: 0.9rem;
+}
+
+.cart-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 0.65rem 0;
+    border-bottom: 1px solid #f1f5f9;
+}
+
+.cart-row div:first-child {
+    display: flex;
+    flex-direction: column;
+    gap: 0.15rem;
+}
+
+.cart-row small {
+    color: #64748b;
+}
+
+.qty-controls {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.qty-controls span {
+    min-width: 1.5rem;
+    text-align: center;
+    font-weight: 600;
+}
+
+.qty-controls button {
+    width: 30px;
+    height: 30px;
+    border-radius: 6px;
+    border: 1px solid #cbd5e1;
+    background: #f8fafc;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.qty-controls button:hover {
+    background: #e2e8f0;
+}
+
+.checkout-box {
+    border-top: 2px solid #e2e8f0;
+    padding-top: 0.75rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.55rem;
+}
+
+.summary-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.total-row {
+    font-size: 1.2rem;
+    color: #0f172a;
+}
+
+.change-row {
+    font-size: 1.05rem;
+    color: #15803d;
+}
+
+.input-label {
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: #334155;
+}
+
+.quick-cash {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 0.4rem;
+}
+
+.quick-cash button {
+    padding: 0.45rem;
+    border: 1px solid #cbd5e1;
+    border-radius: 6px;
+    background: #f8fafc;
+    font-size: 0.82rem;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.quick-cash button:hover {
+    background: #e2e8f0;
+}
+
+.btn-primary {
+    margin-top: 0.35rem;
+    padding: 0.85rem;
+    font-size: 1rem;
+    font-weight: 700;
+    color: #ffffff;
+    background: #16a34a;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+}
+
+.btn-primary:hover:not(:disabled) {
+    background: #15803d;
+}
+
+.btn-primary:disabled {
+    background: #94a3b8;
+    cursor: not-allowed;
+}
+
+/* Sembunyikan struk pada tampilan layar normal */
+.thermal-receipt {
+    display: none;
+}
+
+/* Aturan Khusus Printer Termal 58mm */
+@media print {
+    @page {
+        size: 58mm auto;
+        margin: 0;
+    }
+
+    body {
+        background: #ffffff;
+    }
+
+    .pos-topbar,
+    .pos-workspace {
+        display: none !important;
+    }
+
+    .thermal-receipt {
+        display: block !important;
+        width: 54mm;
+        padding: 2mm;
+        font-family: ui-monospace, 'Courier New', monospace;
+        font-size: 11px;
+        line-height: 1.35;
+        color: #000000;
+    }
+
+    .thermal-receipt hr {
+        border: none;
+        border-top: 1px dashed #000000;
+        margin: 4px 0;
+    }
+
+    .r-center {
+        text-align: center;
+    }
+
+    .r-item {
+        margin-bottom: 4px;
+    }
+
+    .r-line {
+        display: flex;
+        justify-content: space-between;
+    }
+}
