@@ -192,3 +192,42 @@ export async function getPendingTransactions() {
         request.onerror = () => reject(request.error);
     });
 }
+
+/**
+ * Membaca nilai metadata dari store sync_meta (misalnya last_catalog_sync).
+ * @param {string} key
+ * @returns {Promise<any>}
+ */
+export async function getSyncMeta(key) {
+    const db = await openPosDatabase();
+
+    return new Promise((resolve, reject) => {
+        const tx = db.transaction('sync_meta', 'readonly');
+        const request = tx.objectStore('sync_meta').get(key);
+
+        request.onsuccess = () => resolve(request.result?.value ?? null);
+        request.onerror = () => reject(request.error);
+    });
+}
+
+/**
+ * Menghapus transaksi yang sudah terkonfirmasi diterima oleh server Laravel.
+ * @param {Array<string>} clientUuids
+ */
+export async function removeSyncedTransactions(clientUuids) {
+    if (!Array.isArray(clientUuids) || clientUuids.length === 0) return;
+
+    const db = await openPosDatabase();
+
+    return new Promise((resolve, reject) => {
+        const tx = db.transaction('pending_transactions', 'readwrite');
+        const store = tx.objectStore('pending_transactions');
+
+        for (const uuid of clientUuids) {
+            store.delete(uuid);
+        }
+
+        tx.oncomplete = () => resolve(true);
+        tx.onerror = () => reject(tx.error);
+    });
+}

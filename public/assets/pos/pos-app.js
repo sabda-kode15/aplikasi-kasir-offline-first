@@ -5,6 +5,7 @@ import {
     recordOfflineTransaction,
     upsertCatalogProducts,
 } from './pos-db.js';
+import { runFullSync } from './pos-sync.js';
 
 const formatRupiah = (amount) =>
     new Intl.NumberFormat('id-ID', {
@@ -13,7 +14,6 @@ const formatRupiah = (amount) =>
         maximumFractionDigits: 0,
     }).format(amount);
 
-// Data awal jika IndexedDB belum pernah diisi (sebelum terhubung ke API pada Part 4)
 const initialSeedProducts = [
     { id: 1, sku: 'KOP-001', barcode: '8991001000012', name: 'Kopi Susu Aren 250ml', price: 18000, stock: 42 },
     { id: 2, sku: 'KOP-002', barcode: '8991001000029', name: 'Americano Dingin', price: 15000, stock: 30 },
@@ -26,7 +26,7 @@ const initialSeedProducts = [
 const state = {
     products: [],
     searchQuery: '',
-    cart: [], // [{ product_id, sku, name, unit_price, qty }]
+    cart: [],
     paidAmount: 0,
 };
 
@@ -40,7 +40,10 @@ const summaryChangeEl = document.getElementById('summary-change');
 const paidInput = document.getElementById('paid-input');
 const checkoutBtn = document.getElementById('checkout-btn');
 const receiptEl = document.getElementById('thermal-receipt');
+const networkBadgeEl = document.getElementById('network-badge');
 const pendingBadgeEl = document.getElementById('pending-sync-badge');
+
+const getAuthToken = () => sessionStorage.getItem('pos_api_token');
 
 function getGrandTotal() {
     return state.cart.reduce((sum, item) => sum + item.qty * item.unit_price, 0);
@@ -183,6 +186,40 @@ async function refreshPendingBadge() {
     pendingBadgeEl.classList.toggle('has-pending', pendingList.length > 0);
 }
 
+function updateNetworkBadge(status = 'idle') {
+    if (!networkBadgeEl) return;
+
+    if (!navigator.onLine) {
+        networkBadgeEl.textContent = 'OFFLINE';
+        networkBadgeEl.className = 'badge badge-offline';
+    } else if (status === 'syncing') {
+        networkBadgeEl.textContent = 'MENYINKRONKAN...';
+        networkBadgeEl.className = 'badge badge-syncing';
+    } else {
+        networkBadgeEl.textContent = 'ONLINE';
+        networkBadgeEl.className = 'badge badge-online';
+    }
+}
+
+function triggerBackgroundSync() {
+    updateNetworkBadge();
+
+    runFullSync({
+        apiToken: getAuthToken(),
+        onStatusChange: (status, info) => {
+            updateNetworkBadge(status);
+            if (info?.conflictCount > 0) {
+                console.warn(`${info.conflictCount} transaksi ditandai memiliki selisih stok untuk ditinjau admin.`);
+            }
+        },
+        onDataUpdated: async () => {
+            state.products = await getAllCatalogProducts();
+            renderCatalog();
+            await refreshPendingBadge();
+        },
+    });
+}
+
 // Pencarian instan & deteksi Enter dari Barcode Scanner
 searchInput.addEventListener('input', () => {
     state.searchQuery = searchInput.value;
@@ -275,7 +312,7 @@ async function completeCheckout() {
         change_amount: state.paidAmount - grandTotal,
     };
 
-    // 1. Simpan transaksi ke IndexedDB Outbox & kurangi stok lokal
+    // 1. Simpan ke Outbox IndexedDB & kurangi stok lokal
     await recordOfflineTransaction(transactionPayload);
 
     // 2. Cetak struk termal 58mm
@@ -284,7 +321,7 @@ async function completeCheckout() {
         transacted_at: new Date().toLocaleString('id-ID'),
     });
 
-    // 3. Muat ulang stok terbaru dari IndexedDB & reset keranjang
+    // 3. Perbarui UI lokal
     state.products = await getAllCatalogProducts();
     state.cart = [];
     state.paidAmount = 0;
@@ -294,6 +331,9 @@ async function completeCheckout() {
     renderCart();
     await refreshPendingBadge();
     searchInput.focus();
+
+    // 4. Segera kirim ke server jika online
+    triggerBackgroundSync();
 }
 
 function renderReceiptAndPrint(trx) {
@@ -334,13 +374,27 @@ document.getElementById('clear-cart-btn').addEventListener('click', () => {
     state.cart = [];
     renderCart();
 });
+document.getElementById('manual-sync-btn')?.addEventListener('click', triggerBackgroundSync);
 
-// Inisialisasi Terminal Kasir dari IndexedDB
+// Pemicu Sinkronisasi Jaringan
+window.addEventListener('online', triggerBackgroundSync);
+window.addEventListener('offline', () => updateNetworkBadge());
+
+document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'visible' && navigator.onLine) {
+        triggerBackgroundSync();
+    }
+});
+
+setInterval(triggerBackgroundSync, 30_000);
+
+// Inisialisasi Terminal Kasir
 async function bootstrapPosTerminal() {
+    updateNetworkBadge();
     await navigator.storage?.persist?.();
 
     let products = await getAllCatalogProducts();
-    if (products.length === 0) {
+    if (products.length === 0 && !getAuthToken()) {
         await upsertCatalogProducts(initialSeedProducts);
         products = await getAllCatalogProducts();
     }
@@ -349,6 +403,8 @@ async function bootstrapPosTerminal() {
     renderCatalog();
     renderCart();
     await refreshPendingBadge();
+
+    triggerBackgroundSync();
 }
 
 bootstrapPosTerminal();

@@ -18,6 +18,9 @@
         <span><kbd>F2</kbd> Cari / Scan</span>
         <span><kbd>F8</kbd> Bayar Tunai</span>
         <span><kbd>Ctrl+Enter</kbd> Cetak Struk</span>
+        <button type="button" id="manual-sync-btn" class="btn-ghost" style="color:#e2e8f0;border-color:#475569;">
+            Sync Sekarang
+        </button>
     </div>
 </header>
 

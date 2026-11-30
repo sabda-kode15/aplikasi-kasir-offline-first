@@ -14,9 +14,9 @@ readonly class SyncPosTransactionsAction
     /**
      * Memproses daftar transaksi dari terminal kasir secara idempoten per client_uuid.
      *
-     * @param User $cashier
-     * @param array<int, array<string, mixed>> $transactions
+     * @param  array<int, array<string, mixed>>  $transactions
      * @return array<int, array{client_uuid: string, status: string, server_id: int|null}>
+     *
      * @throws \Throwable
      */
     public function execute(User $cashier, array $transactions): array
@@ -33,6 +33,7 @@ readonly class SyncPosTransactionsAction
                     'status' => 'already_synced',
                     'server_id' => $existing->id,
                 ];
+
                 continue;
             }
 
