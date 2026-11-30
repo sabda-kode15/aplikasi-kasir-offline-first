@@ -72,7 +72,7 @@ aplikasi-kasir/
 
 ## Prasyarat & Panduan Instalasi Lokal
 **Prasyarat Sistem**
-- PHP >= 8.2
+- PHP >= 8.3
 - Composer
 - MySQL 8.0+ atau MariaDB 10.6+
 - Browser modern berbasis Chromium (Google Chrome / Microsoft Edge) untuk dukungan penuh IndexedDB & Service Worker
@@ -123,6 +123,103 @@ location.reload();
 4.  Lakukan transaksi di layar kasir (klik produk atau ketik SKU seperti `KOP-001` lalu tekan `Enter`, isi uang tunai via `F8`, dan tekan `Ctrl + Enter` untuk mencetak struk).
 5.  Periksa **tab Application** $\rightarrow$ **IndexedDB** $\rightarrow$ `pos_offline_db`: transaksi tersimpan di `pending_transactions` dan indikator topbar menunjukkan `Antrean Sync: 1`.
 6.  Kembalikan profil jaringan ke **No throttling (Online)**. Mesin `pos-sync.js` otomatis mengirimkan transaksi ke server Laravel dan mengosongkan antrean lokal kembali menjadi `0`.
+
+## Dokumentasi REST API Endpoint
+
+Seluruh *endpoint* di bawah ini memerlukan header autentikasi **Laravel Sanctum** dan header `Accept: application/json`:
+
+```http
+Authorization: Bearer <SANCTUM_API_TOKEN>
+Accept: application/json
+Content-Type: application/json
+```
+**Ringkasan Endpoint**
+
+| Metode | Endpoint | Deskripsi |
+| :--- | :--- | :--- |
+| `GET` | `/api/v1/pos/catalog` | Mengambil katalog produk aktif penuh atau perubahan sejak `updated_since` (*delta sync*) |
+| `POST` | `/api/v1/pos/transactions/sync` | Mengirim *batch* transaksi *offline* (maksimal 100 struk) secara idempoten |
+| `POST` | `/api/v1/auth/logout` | Mencabut token Sanctum terminal kasir saat prosedur **Tutup Shift** |
+
+1. **Ambil Katalog Produk** (`GET /api/v1/pos/catalog`)
+Digunakan untuk mengunduh katalog awal ke **IndexedDB** maupun menarik perubahan harga dan stok terbaru secara berkala.
+
+* Query Parameter Opsional:
+  * updated_since (ISO-8601 datetime) — Jika disertakan, server hanya mengembalikan produk dengan updated_at >= updated_since (termasuk produk dengan is_active: false agar dihapus dari penyimpanan lokal).
+* **Contoh Request:**
+``` HTTP 
+GET /api/v1/pos/catalog?updated_since=2026-11-30T08:00:00%2B07:00
+```
+* **Contoh Response (200 OK):**
+``` JSON 
+{
+  "server_time": "2026-11-30T10:15:00+07:00",
+  "products": [
+    {
+      "id": 1,
+      "sku": "KOP-001",
+      "barcode": "8991001000012",
+      "name": "Kopi Susu Aren 250ml",
+      "price": 18000,
+      "stock": 43,
+      "is_active": true,
+      "updated_at": "2026-11-30T09:42:10+07:00"
+    }
+  ]
+} 
+```
+
+2. Sinkronisasi Batch Transaksi (`POST /api/v1/pos/transactions/sync`)
+Mengirim antrean transaksi dari Outbox IndexedDB ke server. Setiap transaksi divalidasi secara atomik berdasarkan `client_uuid`.
+
+* **Contoh Request Body:**
+``` JSON 
+{
+  "transactions": [
+    {
+      "client_uuid": "9d8a4b2c-3f1e-4a7b-9c21-8812f0a11234",
+      "receipt_number": "INV-1796008500123",
+      "payment_method": "cash",
+      "paid_amount": 50000,
+      "transacted_at": "2026-11-30T10:12:30+07:00",
+      "items": [
+        {
+          "product_id": 1,
+          "qty": 2,
+          "unit_price": 18000
+        }
+      ]
+    }
+  ]
+} 
+```
+
+* Contoh Response (`200 OK`):
+``` JSON 
+{
+  "synced_at": "2026-11-30T10:15:05+07:00",
+  "results": [
+    {
+      "client_uuid": "9d8a4b2c-3f1e-4a7b-9c21-8812f0a11234",
+      "status": "synced",
+      "server_id": 148
+    }
+  ]
+}
+```
+
+* Arti Kode `status` per Transaksi:
+    * `synced` — Transaksi baru berhasil dicatat dan stok produk telah dikurangi.
+    * `already_synced` — `client_uuid` sudah pernah diproses sebelumnya (duplikasi retry diabaikan dengan aman).
+    * `conflict_flagged` — Transaksi tetap disimpan, tetapi stok produk di server menjadi minus (`has_stock_conflict = true`) karena terjual bersamaan saat offline.
+
+```
+<ElicitationsGroup message="Lengkapi proyek aplikasi-kasir Anda dengan fitur autentikasi atau dasbor admin:">
+  <Elicitation label="Buat AuthController API & halaman login kasir (/pos/login)" query="Buatkan AuthController API untuk login POST /api/v1/auth/login dan logout POST /api/v1/auth/logout menggunakan Laravel Sanctum beserta tampilan halaman login kasir di /pos/login."/>
+  <Elicitation label="Buat Filament Resource untuk pantau transaksi & konflik stok" query="Buatkan kode PosTransactionResource dan ProductResource untuk panel admin Filament di proyek aplikasi-kasir agar pemilik toko bisa memantau transaksi offline dan filter konflik stok."/>
+  <Elicitation label="Tambahkan badge status & lisensi di bagian atas README.md" query="Buatkan baris badge Shields.io (Laravel 13, PHP 8.3+, Vanilla JS, PWA Offline-First, MIT License) untuk diletakkan di bagian paling atas README.md."/>
+</ElicitationsGroup>
+```
 
 ##  Pintasan Keyboard Kasir
 | Tombol | Fungsi di Layar Kasir |
