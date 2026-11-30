@@ -5,6 +5,7 @@ import {
     recordOfflineTransaction,
     upsertCatalogProducts,
 } from './pos-db.js';
+import { closeCashierShift } from './pos-security.js';
 import { runFullSync } from './pos-sync.js';
 
 const formatRupiah = (amount) =>
@@ -209,7 +210,7 @@ function triggerBackgroundSync() {
         onStatusChange: (status, info) => {
             updateNetworkBadge(status);
             if (info?.conflictCount > 0) {
-                console.warn(`${info.conflictCount} transaksi ditandai memiliki selisih stok untuk ditinjau admin.`);
+                console.warn(`${info.conflictCount} transaksi memiliki selisih stok untuk ditinjau admin.`);
             }
         },
         onDataUpdated: async () => {
@@ -276,7 +277,6 @@ document.querySelector('.quick-cash').addEventListener('click', (event) => {
     updateSummary();
 });
 
-// Pintasan Keyboard Global Kasir
 document.addEventListener('keydown', (event) => {
     if (event.key === 'F2') {
         event.preventDefault();
@@ -332,7 +332,7 @@ async function completeCheckout() {
     await refreshPendingBadge();
     searchInput.focus();
 
-    // 4. Segera kirim ke server jika online
+    // 4. Segera coba kirim ke server jika internet tersedia
     triggerBackgroundSync();
 }
 
@@ -370,11 +370,32 @@ function renderReceiptAndPrint(trx) {
 }
 
 checkoutBtn.addEventListener('click', completeCheckout);
+
 document.getElementById('clear-cart-btn').addEventListener('click', () => {
     state.cart = [];
     renderCart();
 });
+
 document.getElementById('manual-sync-btn')?.addEventListener('click', triggerBackgroundSync);
+
+document.getElementById('close-shift-btn')?.addEventListener('click', async () => {
+    const token = getAuthToken();
+    if (!token) {
+        alert('Sesi token tidak ditemukan. Silakan login ulang.');
+        return;
+    }
+
+    try {
+        await closeCashierShift({
+            apiToken: token,
+            onProgress: (msg) => console.info('[Shift Closing]', msg),
+        });
+        alert('Shift berhasil ditutup dan seluruh data lokal perangkat telah dibersihkan.');
+        window.location.href = '/pos/login';
+    } catch (error) {
+        alert(error.message);
+    }
+});
 
 // Pemicu Sinkronisasi Jaringan
 window.addEventListener('online', triggerBackgroundSync);
@@ -388,7 +409,33 @@ document.addEventListener('visibilitychange', () => {
 
 setInterval(triggerBackgroundSync, 30_000);
 
-// Inisialisasi Terminal Kasir
+// Registrasi Service Worker PWA
+if ('serviceWorker' in navigator) {
+    window.addEventListener('load', async () => {
+        try {
+            const registration = await navigator.serviceWorker.register('/sw.js', { scope: '/' });
+
+            registration.addEventListener('updatefound', () => {
+                const newWorker = registration.installing;
+                if (!newWorker) return;
+
+                newWorker.addEventListener('statechange', () => {
+                    if (
+                        newWorker.state === 'installed' &&
+                        navigator.serviceWorker.controller &&
+                        state.cart.length === 0
+                    ) {
+                        window.location.reload();
+                    }
+                });
+            });
+        } catch (err) {
+            console.error('Registrasi Service Worker gagal:', err);
+        }
+    });
+}
+
+// Inisialisasi Awal Terminal Kasir
 async function bootstrapPosTerminal() {
     updateNetworkBadge();
     await navigator.storage?.persist?.();

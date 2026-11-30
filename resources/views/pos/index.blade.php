@@ -4,6 +4,9 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Terminal Kasir — POS Offline-First</title>
+    <link rel="manifest" href="{{ asset('manifest.json') }}">
+    <meta name="theme-color" content="#0f172a">
+    <link rel="apple-touch-icon" href="{{ asset('assets/pos/icon-192.png') }}">
     <link rel="stylesheet" href="{{ asset('assets/pos/pos.css') }}">
 </head>
 <body>
@@ -20,6 +23,9 @@
         <span><kbd>Ctrl+Enter</kbd> Cetak Struk</span>
         <button type="button" id="manual-sync-btn" class="btn-ghost" style="color:#e2e8f0;border-color:#475569;">
             Sync Sekarang
+        </button>
+        <button type="button" id="close-shift-btn" class="btn-ghost" style="color:#fca5a5;border-color:#ef4444;">
+            Tutup Shift
         </button>
     </div>
 </header>
