@@ -4,7 +4,7 @@ Sistem Point of Sale (POS) ritel berkecepatan tinggi berbasis **Progressive Web 
 
 ## Peta Seri Tutorial & Struktur Kode
 
-Repositori ini merupakan kode pendamping untuk seri tutorial 5 bagian **Membangun Aplikasi Kasir/POS Offline-First dengan Laravel API dan Vanilla JS PWA** di **[Kode Semesta](https://www.kode-semesta.com)**:
+Repositori ini merupakan kode pendamping untuk seri tutorial 5 bagian **Membangun Aplikasi Kasir/POS Offline-First dengan Laravel API dan Vanilla JS PWA** di **[Kode Semesta](https://www.kode-semesta.com/series/membangun-aplikasi-kasirpos-offline-first-dengan-laravel-api-dan-vanilla-js-pwa)**:
 
 | Bagian | Artikel Tutorial | Berkas Utama Terkait |
 | :--- | :--- | :--- |
