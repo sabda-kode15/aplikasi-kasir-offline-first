@@ -2,7 +2,22 @@
 
 Sistem Point of Sale (POS) ritel berkecepatan tinggi berbasis **Progressive Web App (PWA)** yang tetap dapat memproses transaksi penjualan dan mencetak struk termal secara normal meskipun koneksi internet terputus total. Dibangun menggunakan **Laravel 13 REST API** di sisi server dan **Vanilla JavaScript + IndexedDB + Service Worker** di sisi klien tanpa *framework* frontend tambahan.
 
+## Peta Seri Tutorial & Struktur Kode
+
+Repositori ini merupakan kode pendamping untuk seri tutorial 5 bagian **Membangun Aplikasi Kasir/POS Offline-First dengan Laravel API dan Vanilla JS PWA** di **[Kode Semesta](https://www.kode-semesta.com)**:
+
+| Bagian | Artikel Tutorial | Berkas Utama Terkait |
+| :--- | :--- | :--- |
+| **Part 1** | [Merancang Arsitektur Database & REST API Transaksi POS yang Idempoten di Laravel](https://www.kode-semesta.com/posts/merancang-arsitektur-database-rest-api-transaksi-pos-yang-idempoten-di-laravel) | `database/migrations/*_create_pos_core_tables.php`, `app/Actions/Pos/SyncPosTransactionsAction.php`, `app/Http/Controllers/Api/V1/` |
+| **Part 2** | [Membangun Tampilan Layout Kasir Cepat & Manajemen Keranjang Belanja dengan Vanilla JS](https://www.kode-semesta.com/posts/membangun-tampilan-layout-kasir-cepat-manajemen-keranjang-belanja-dengan-vanilla-js) | `resources/views/pos/index.blade.php`, `public/assets/pos/pos.css`, `public/assets/pos/pos-app.js` |
+| **Part 3** | [Menyimpan Katalog & Antrean Transaksi Offline Menggunakan IndexedDB Tanpa Library](https://www.kode-semesta.com/posts/menyimpan-katalog-antrean-transaksi-offline-menggunakan-indexeddb-tanpa-library) | `public/assets/pos/pos-db.js` |
+| **Part 4** | [Sinkronisasi Otomatis & Penanganan Konflik Stok Saat Kasir Kembali Online](https://www.kode-semesta.com/posts/sinkronisasi-otomatis-penanganan-konflik-stok-saat-kasir-kembali-online) | `public/assets/pos/pos-sync.js`, `app/Actions/Pos/SyncPosTransactionsAction.php` |
+| **Part 5** | [Instalasi PWA, Service Worker Cache-First, dan Keamanan Sesi Kasir di Perangkat](https://www.kode-semesta.com/posts/instalasi-pwa-service-worker-cache-first-dan-keamanan-sesi-kasir-di-perangkat) | `public/manifest.json`, `public/sw.js`, `public/assets/pos/pos-security.js` |
+
 ---
+
+> 📖 **Baca Panduan Lengkap Langkah demi Langkah:**
+> Ikuti pembahasan arsitektur dan penjelasan kode untuk repositori ini melalui seri tutorial di **[Kode Semesta — Membangun Aplikasi Kasir/POS Offline-First dengan Laravel API dan Vanilla JS PWA](https://www.kode-semesta.com/series/membangun-aplikasi-kasirpos-offline-first-dengan-laravel-api-dan-vanilla-js-pwa)**.
 
 ## Fitur Utama & Arsitektur Teknis
 
@@ -12,20 +27,6 @@ Sistem Point of Sale (POS) ritel berkecepatan tinggi berbasis **Progressive Web 
 * **Resolusi Konflik Stok Terkendali:** Menggunakan `DB::transaction()` dan `Product::lockForUpdate()` di Laravel. Jika dua kasir sama-sama menjual stok terakhir saat *offline*, transaksi tetap diterima agar laporan kas tetap cocok dan ditandai dengan bendera `has_stock_conflict` untuk audit opname.
 * **Antarmuka Kasir Cepat & Cetak Termal 58mm:** Mendukung pemindai kode batang (*barcode scanner* mode HID), pintasan papan ketik (`F2`, `F8`, `Ctrl+Enter`), serta tata letak cetak khusus printer termal 58mm melalui CSS `@media print`.
 * **Keamanan Lintas Shift (*Shift Closing & Wipe*):** Memastikan antrean transaksi *offline* terkirim 100% sebelum mencabut token Laravel Sanctum dan membersihkan seluruh data lokal perangkat.
-
----
-
-## Peta Seri Tutorial & Struktur Kode
-
-Repositori ini merupakan kode pendamping untuk seri tutorial 5 bagian **Membangun Aplikasi Kasir/POS Offline-First dengan Laravel API dan Vanilla JS PWA**:
-
-| Bagian | Topik Pembahasan | Berkas Utama Terkait |
-| :--- | :--- | :--- |
-| **Part 1** | Arsitektur Database & REST API Transaksi POS yang Idempoten di Laravel | `database/migrations/*_create_pos_core_tables.php`, `app/Actions/Pos/SyncPosTransactionsAction.php`, `app/Http/Controllers/Api/V1/` |
-| **Part 2** | Antarmuka Kasir Cepat & Manajemen Keranjang Belanja dengan Vanilla JS | `resources/views/pos/index.blade.php`, `public/assets/pos/pos.css`, `public/assets/pos/pos-app.js` |
-| **Part 3** | Menyimpan Katalog & Antrean Transaksi Offline Menggunakan IndexedDB Tanpa Library | `public/assets/pos/pos-db.js` |
-| **Part 4** | Sinkronisasi Otomatis & Penanganan Konflik Stok Saat Kasir Kembali Online | `public/assets/pos/pos-sync.js`, `app/Actions/Pos/SyncPosTransactionsAction.php` |
-| **Part 5** | Instalasi PWA, Service Worker Cache-First, dan Keamanan Sesi Kasir di Perangkat | `public/manifest.json`, `public/sw.js`, `public/assets/pos/pos-security.js` |
 
 ---
 
